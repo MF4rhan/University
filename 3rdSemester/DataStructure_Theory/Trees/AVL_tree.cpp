@@ -140,7 +140,7 @@ avlNode* insertNode(avlNode *curr_node, int new_val)
     return curr_node;
 }
 
-// Helper 4: Finds the smallest value node in a subtree (Inorder Successor)
+// Helper 4a: Finds the smallest value node in a subtree (Inorder Successor)
 avlNode* getMinValueNode(avlNode *curr_node)
 {
     avlNode *temp_node = curr_node;
@@ -151,13 +151,24 @@ avlNode* getMinValueNode(avlNode *curr_node)
     return temp_node;
 }
 
-// 2. DELETION: Standard BST delete + AVL balancing
+// Helper 4b: Finds the largest value node in a subtree (Inorder Predecessor)
+avlNode* getMaxValueNode(avlNode *curr_node)
+{
+    avlNode *temp_node = curr_node;
+    while (temp_node->right_child != NULL)
+    {
+        temp_node = temp_node->right_child;
+    }
+    return temp_node;
+}
+
+// 2. DELETION: Clean BST delete + AVL balancing
 avlNode* deleteNode(avlNode *curr_node, int target_val)
 {
     // Step 1: Normal BST deletion
     if (curr_node == NULL)
     {
-        return curr_node;
+        return NULL;
     }
 
     if (target_val < curr_node->key_val)
@@ -170,32 +181,36 @@ avlNode* deleteNode(avlNode *curr_node, int target_val)
     }
     else
     {
-        // Found the node to delete
-        // Case A: Node has 0 or 1 child
-        if (curr_node->left_child == NULL || curr_node->right_child == NULL)
+        // Case 1: 0 children
+        if (curr_node->left_child == NULL && curr_node->right_child == NULL)
         {
-            avlNode *child_node = (curr_node->left_child != NULL) ? curr_node->left_child : curr_node->right_child;
+            delete curr_node;
+            return NULL;
+        }
 
-            if (child_node == NULL)
-            {
-                // 0 children (Leaf node)
-                delete curr_node;
-                return NULL;
-            }
-            else
-            {
-                // 1 child: Copy child contents and delete child
-                *curr_node = *child_node;
-                delete child_node;
-            }
-        }
-        else
+        // Case 2: 1 child
+        if (curr_node->left_child == NULL)
         {
-            // Case B: Node has 2 children -> Replace with Inorder Successor
-            avlNode *successor_node = getMinValueNode(curr_node->right_child);
-            curr_node->key_val = successor_node->key_val;
-            curr_node->right_child = deleteNode(curr_node->right_child, successor_node->key_val);
+            avlNode *temp_node = curr_node->right_child;
+            delete curr_node;
+            return temp_node;
         }
+        if (curr_node->right_child == NULL)
+        {
+            avlNode *temp_node = curr_node->left_child;
+            delete curr_node;
+            return temp_node;
+        }
+
+        // Case 3: 2 children -> Replace with Inorder Successor
+        avlNode *successor_node = getMinValueNode(curr_node->right_child);
+        curr_node->key_val = successor_node->key_val;
+        curr_node->right_child = deleteNode(curr_node->right_child, successor_node->key_val);
+
+        // If the question asks for Inorder Predecessor instead, replace the 3 lines above with:
+        // avlNode *predecessor_node = getMaxValueNode(curr_node->left_child);
+        // curr_node->key_val = predecessor_node->key_val;
+        // curr_node->left_child = deleteNode(curr_node->left_child, predecessor_node->key_val);
     }
 
     // Step 2: Update height
