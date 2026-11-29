@@ -380,37 +380,32 @@ int main()
 {
     laptopAvlTree store;
 
-    store.insertLaptop("Dell XPS", 100000, 80000);
-    store.insertLaptop("HP Pavilion", 80000, 65000);
-    store.insertLaptop("Lenovo IdeaPad", 60000, 50000);
-    store.insertLaptop("Asus TUF", 120000, 95000);
-    store.insertLaptop("Acer Nitro", 140000, 110000);
-    store.insertLaptop("MSI Katana", 110000, 90000);
-    store.insertLaptop("MacBook Air", 70000, 55000);
-    store.insertLaptop("HP Victus", 110000, 88000);
-    store.insertLaptop("Asus ROG", 110000, 92000);
-    store.insertLaptop("Dell Inspiron", 50000, 40000);
-    store.insertLaptop("Lenovo ThinkPad", 150000, 125000);
-    store.insertLaptop("Acer Predator", 90000, 75000);
+    store.insertLaptop("D", 40, 30);
+    store.insertLaptop("B", 20, 10);
+    store.insertLaptop("A", 10, 5);   // Triggers LL
+    store.insertLaptop("F", 60, 50);
+    store.insertLaptop("I", 80, 70);  // Triggers RR
+    store.insertLaptop("E", 50, 40);  // Triggers RL
+    store.insertLaptop("C", 15, 10);  // Triggers LR
+    store.insertLaptop("G", 60, 50);  // Tie at 60
+    store.insertLaptop("H", 90, 80);
+    store.insertLaptop("J", 5, 2);
+    store.insertLaptop("K", 25, 20);
+    store.insertLaptop("L", 45, 40);
 
-    cout << "\nTesting Rejected Insertions:" << endl;
-    store.insertLaptop("Dell XPS", 100000, 85000);
-    store.insertLaptop("Razer Blade", 130000, 145000);
+    store.insertLaptop("D", 40, 35);  // Rejected: duplicate
+    store.insertLaptop("Z", 50, 70);  // Rejected: buy > sell
 
-    store.rangeSearch(115000, 75000);
+    store.rangeSearch(70, 20);        // Reversed bounds
 
     cout << "\nBefore Deletion:" << endl;
     store.display();
 
-    cout << "\nPerforming Deletions:" << endl;
-    store.deleteBySellingPrice(110000);
-
-    cout << "\nAfter Deleting 110000:" << endl;
+    store.deleteBySellingPrice(60);   // Deletes both 60s
+    cout << "\nAfter Deleting 60:" << endl;
     store.display();
 
-    cout << "\nPerforming Non-Existent Deletion:" << endl;
-    store.deleteBySellingPrice(999999);
-
+    store.deleteBySellingPrice(999);  // Not found
     cout << "\nAfter Non-Existent Deletion:" << endl;
     store.display();
 

@@ -7,10 +7,11 @@ class courseInfo
 {
 public:
     int id;
+    string code;
     int credits;
     string type;
 
-    courseInfo() : id(0), credits(0), type("Elective")
+    courseInfo() : id(0), code(""), credits(0), type("Elective")
     {
     }
 };
@@ -124,16 +125,22 @@ public:
         }
     }
 
-    void setCourse(int id, int credits, string type)
+    void setTargetCredits(int t_credits)
+    {
+        target_credits = t_credits;
+    }
+
+    void setCourse(int id, string code, int credits, string type)
     {
         courses[id].id = id;
+        courses[id].code = code;
         courses[id].credits = credits;
         courses[id].type = type;
     }
 
     void addPrerequisite(int prereq_id, int course_id)
     {
-        if (prereq_id < course_id)
+        if (prereq_id >= 0 && course_id < n && prereq_id < course_id)
         {
             adj[prereq_id][course_id] = 1;
         }
@@ -141,11 +148,25 @@ public:
 
     void generateRandomGraph()
     {
+        const string study_plan_codes[12] = {
+            "CS1002", "CL1002", "MT1003", "CS1004",
+            "CL1004", "MT1008", "CS2001", "CSX01",
+            "CS2005", "CS2006", "CS2009", "CS3001"
+        };
+
+        for (int i = 0; i < 15; i++)
+        {
+            for (int j = 0; j < 15; j++)
+            {
+                adj[i][j] = 0;
+            }
+        }
+
         for (int i = 0; i < n; i++)
         {
             int credits = (getNextRand() % max_sem_credits) + 1;
             string type = (getNextRand() % 2 == 0) ? "Core" : "Elective";
-            setCourse(i, credits, type);
+            setCourse(i, study_plan_codes[i], credits, type);
         }
 
         for (int i = 0; i < n; i++)
@@ -175,8 +196,12 @@ public:
         cout << "Courses:" << endl;
         for (int i = 0; i < n; i++)
         {
-            cout << "ID: " << courses[i].id
-                 << ", Credits: " << courses[i].credits
+            cout << "ID: " << courses[i].id;
+            if (courses[i].code != "")
+            {
+                cout << " (" << courses[i].code << ")";
+            }
+            cout << ", Credits: " << courses[i].credits
                  << ", Type: " << courses[i].type
                  << ", Prerequisites: ";
 
@@ -253,6 +278,11 @@ public:
             }
 
             int sem_count = findMinSemesters(0, mask);
+            if (sem_count >= 1000)
+            {
+                continue;
+            }
+
             int excess = total_cred - target_credits;
 
             if (sem_count < best_semesters || (sem_count == best_semesters && excess < best_excess_credits))
@@ -317,11 +347,11 @@ int main()
 {
     cout << "Sample Test Case:" << endl;
     degreePlanner sample_planner(5, 15, 8);
-    sample_planner.setCourse(0, 5, "Core");
-    sample_planner.setCourse(1, 4, "Core");
-    sample_planner.setCourse(2, 4, "Elective");
-    sample_planner.setCourse(3, 4, "Core");
-    sample_planner.setCourse(4, 2, "Elective");
+    sample_planner.setCourse(0, "CS1002", 5, "Core");
+    sample_planner.setCourse(1, "CS2001", 4, "Core");
+    sample_planner.setCourse(2, "SS1015", 4, "Elective");
+    sample_planner.setCourse(3, "AI2002", 4, "Core");
+    sample_planner.setCourse(4, "CS3001", 2, "Elective");
 
     sample_planner.addPrerequisite(0, 1);
     sample_planner.addPrerequisite(0, 3);
@@ -329,12 +359,35 @@ int main()
     sample_planner.displayCourses();
     sample_planner.generateSemesterPlan();
 
+    cout << "\nStudy Plan Curriculum Test Case (N = 10, T = 22, L = 8):" << endl;
+    degreePlanner study_plan(10, 22, 8);
+    study_plan.setCourse(0, "CS1002", 3, "Core");
+    study_plan.setCourse(1, "CL1002", 1, "Core");
+    study_plan.setCourse(2, "MT1003", 3, "Core");
+    study_plan.setCourse(3, "CS1004", 3, "Core");
+    study_plan.setCourse(4, "CL1004", 1, "Core");
+    study_plan.setCourse(5, "MT1008", 3, "Core");
+    study_plan.setCourse(6, "CS2001", 3, "Core");
+    study_plan.setCourse(7, "CSX01", 3, "Elective");
+    study_plan.setCourse(8, "CS2005", 3, "Core");
+    study_plan.setCourse(9, "SSX21", 2, "Elective");
+
+    study_plan.addPrerequisite(0, 3);
+    study_plan.addPrerequisite(1, 4);
+    study_plan.addPrerequisite(2, 5);
+    study_plan.addPrerequisite(3, 6);
+    study_plan.addPrerequisite(3, 7);
+    study_plan.addPrerequisite(6, 8);
+
+    study_plan.displayCourses();
+    study_plan.generateSemesterPlan();
+
     int n = 0;
     int t = 0;
     int l = 8;
 
     cout << "\nRandom Graph Test Case:" << endl;
-    cout << "Enter number of courses N (N <= 12): ";
+    cout << "Enter number of courses N (1 to 12): ";
     cin >> n;
 
     if (n < 1 || n > 12)
@@ -347,26 +400,18 @@ int main()
     random_planner.generateRandomGraph();
 
     int max_possible = random_planner.getTotalAvailableCredits();
-    cout << "Enter required credits T (max " << max_possible << "): ";
+    cout << "Enter required credits T (1 to " << max_possible << "): ";
     cin >> t;
 
-    if (t > max_possible)
+    if (t < 1 || t > max_possible)
     {
-        t = max_possible;
+        cout << "Invalid T. Must be between 1 and " << max_possible << "." << endl;
+        return 0;
     }
 
-    degreePlanner final_planner(n, t, l);
-    final_planner = random_planner;
-
-    degreePlanner custom_planner(n, t, l);
-    custom_planner.generateRandomGraph();
-    while (custom_planner.getTotalAvailableCredits() < t)
-    {
-        custom_planner.generateRandomGraph();
-    }
-
-    custom_planner.displayCourses();
-    custom_planner.generateSemesterPlan();
+    random_planner.setTargetCredits(t);
+    random_planner.displayCourses();
+    random_planner.generateSemesterPlan();
 
     return 0;
 }
