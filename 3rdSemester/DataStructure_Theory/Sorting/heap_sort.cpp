@@ -50,20 +50,11 @@ void insertNode(int heap_arr[], int &heap_size, int new_val)
     heap_arr[current_idx] = new_val;
 
     // Bubble up until reaching root (index 1) or heap property is satisfied
-    while (current_idx > 1)
+    // [MIN-HEAP CHANGE 3]: Change '>' to '<'
+    while (current_idx > 1 && heap_arr[current_idx] > heap_arr[current_idx / 2])
     {
-        int parent_idx = current_idx / 2;
-
-        // [MIN-HEAP CHANGE 3]: Change '>' to '<'
-        if (heap_arr[current_idx] > heap_arr[parent_idx])
-        {
-            swapValues(heap_arr[current_idx], heap_arr[parent_idx]);
-            current_idx = parent_idx;
-        }
-        else
-        {
-            break;
-        }
+        swapValues(heap_arr[current_idx], heap_arr[current_idx / 2]);
+        current_idx = current_idx / 2;
     }
 }
 
@@ -114,6 +105,23 @@ void heapSort(int heap_arr[], int heap_size)
     }
 }
 
+// 6. PRIORITY QUEUE: Built directly on top of the Heap
+// Max-Heap => larger number = higher priority | Min-Heap => smaller number = higher priority
+// Enqueue = insertNode() | O(log n)
+int peek(int heap_arr[], int heap_size) // O(1)
+{
+    if (heap_size == 0) return -1;
+    return heap_arr[1];
+}
+
+int dequeue(int heap_arr[], int &heap_size) // O(log n)
+{
+    if (heap_size == 0) return -1;
+    int top_val = heap_arr[1];
+    deleteRoot(heap_arr, heap_size);
+    return top_val;
+}
+
 void printArray(int heap_arr[], int heap_size, string label_text)
 {
     cout << label_text << ": ";
@@ -155,6 +163,23 @@ int main()
 
     heapSort(raw_arr, raw_size);
     printArray(raw_arr, raw_size, "After Heap Sort");
+
+    // --- Test Priority Queue (Max-Heap: bigger number = higher priority) ---
+    int pq_arr[100] = {-1};
+    int pq_size = 0;
+
+    insertNode(pq_arr, pq_size, 20); // Enqueue
+    insertNode(pq_arr, pq_size, 50);
+    insertNode(pq_arr, pq_size, 10);
+    insertNode(pq_arr, pq_size, 40);
+
+    cout << "\nPriority Queue Peek (Highest Priority): " << peek(pq_arr, pq_size) << endl;
+    cout << "Dequeuing in Priority Order: ";
+    while (pq_size > 0)
+    {
+        cout << dequeue(pq_arr, pq_size) << " ";
+    }
+    cout << endl;
 
     return 0;
 }
